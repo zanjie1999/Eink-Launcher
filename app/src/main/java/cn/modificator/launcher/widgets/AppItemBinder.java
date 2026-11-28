@@ -270,7 +270,8 @@ public class AppItemBinder {
     }
 
     iv.setTag(R.id.appImage, cacheKey);
-    Drawable cached = iconCache != null ? iconCache.getCachedIcon(cacheKey) : null;
+    final int outlineSize = resolveOutlineSize(iv);
+    Drawable cached = iconCache != null ? iconCache.getCachedIcon(cacheKey, outlineSize) : null;
     if (cached != null) {
       iv.setImageDrawable(cached);
       return;
@@ -282,7 +283,7 @@ public class AppItemBinder {
       public void run() {
         try {
           final Drawable icon = iconCache != null
-              ? iconCache.getIcon(cacheKey, info, packageManager)
+              ? iconCache.getIcon(cacheKey, info, packageManager, outlineSize)
               : info.loadIcon(packageManager);
           mainHandler.post(new Runnable() {
             @Override
@@ -300,6 +301,17 @@ public class AppItemBinder {
         }
       }
     });
+  }
+
+  /** 描边图标的渲染边长；关闭描边时返回 0，表示沿用原始缓存键 */
+  private int resolveOutlineSize(ImageView view) {
+    if (iconCache == null || !iconCache.isOutlineEnabled()) return 0;
+    int size = Math.max(view.getWidth(), view.getHeight());
+    if (size <= 0) {
+      // 首次绑定时视图尚未测量，先按图标标准尺寸估算
+      size = Math.round(48 * view.getResources().getDisplayMetrics().density);
+    }
+    return Math.max(64, size);
   }
 
   private String componentKey(ResolveInfo info) {

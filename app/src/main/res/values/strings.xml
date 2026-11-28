@@ -90,6 +90,7 @@
     <string name="show_statusbar">Show StatusBar</string>
     <string name="show_wifi_name">Show Wifi Name</string>
     <string name="show_custom_icon">Show custom icon</string>
+    <string name="outline_icons">Outline icons</string>
     <string name="clock_show_seconds">Clock show seconds</string>
     <string name="show_large_clock">Show large clock</string>
     <string name="bottom_align_icons">Align icons from bottom</string>

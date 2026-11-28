@@ -1,7 +1,11 @@
 package cn.modificator.launcher.model;
 
+import android.content.Context;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.graphics.Bitmap;
+import android.graphics.Color;
+import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.Environment;
 import android.util.LruCache;
@@ -35,6 +39,14 @@ public class IconCache {
   private final Map<String, CharSequence> labelCache = new HashMap<>();
   private final Map<String, File> customIconMap = new HashMap<>();
   private boolean dirty = true;
+
+  private final Context context;
+  private volatile boolean outlineEnabled;
+  private volatile int outlineColor = Color.BLACK;
+
+  public IconCache(Context context) {
+    this.context = context.getApplicationContext();
+  }
 
   // =========================================================================
   // 自定义图标
@@ -101,7 +113,12 @@ public class IconCache {
   // =========================================================================
 
   public Drawable getCachedIcon(String packageName) {
-    return drawableCache.get(packageName);
+    return getCachedIcon(packageName, 0);
+  }
+
+  /** 按描边开关与目标尺寸计算缓存键后取值 */
+  public Drawable getCachedIcon(String componentKey, int targetSizePx) {
+    return drawableCache.get(cacheKey(componentKey, targetSizePx));
   }
 
   public void putIcon(String cacheKey, Drawable drawable) {
@@ -110,19 +127,60 @@ public class IconCache {
     }
   }
 
-  /** 带缓存的图标加载 */
+  /** 带缓存的图标加载，需要在渲染前描边时传入图标边长（像素） */
   public Drawable getIcon(String packageName, ResolveInfo info, PackageManager pm) {
-    Drawable cached = getCachedIcon(packageName);
+    return getIcon(packageName, info, pm, 0);
+  }
+
+  public Drawable getIcon(String packageName, ResolveInfo info, PackageManager pm, int targetSizePx) {
+    final String key = cacheKey(packageName, targetSizePx);
+    final boolean outline = !key.equals(packageName);
+    Drawable cached = drawableCache.get(key);
     if (cached != null) {
       return cached;
     }
     Drawable loaded = info.loadIcon(pm);
-    cached = drawableCache.get(packageName);
+    Drawable stored = outline ? toOutline(loaded, targetSizePx) : loaded;
+    cached = drawableCache.get(key);
     if (cached == null) {
-      drawableCache.put(packageName, loaded);
-      cached = loaded;
+      drawableCache.put(key, stored);
+      cached = stored;
     }
     return cached;
+  }
+
+  /** 描边开关关闭时沿用原 key，避免旧的缓存失效 */
+  private String cacheKey(String componentKey, int targetSizePx) {
+    if (!outlineEnabled || targetSizePx <= 0) return componentKey;
+    return componentKey + "#outline#" + targetSizePx;
+  }
+
+  private Drawable toOutline(Drawable source, int sizePx) {
+    Bitmap bitmap = IconOutliner.render(source, sizePx, outlineColor);
+    if (bitmap == null) return source;
+    bitmap.setDensity(context.getResources().getDisplayMetrics().densityDpi);
+    BitmapDrawable drawable = new BitmapDrawable(context.getResources(), bitmap);
+    // 墨水屏上放大时用最近邻，避免灰阶插值把 1 像素线糊掉
+    drawable.setFilterBitmap(false);
+    return drawable;
+  }
+
+  // =========================================================================
+  // 描边开关
+  // =========================================================================
+
+  public boolean isOutlineEnabled() {
+    return outlineEnabled;
+  }
+
+  public void setOutlineEnabled(boolean enabled) {
+    if (outlineEnabled == enabled) return;
+    outlineEnabled = enabled;
+    drawableCache.evictAll();
+  }
+
+  public void setOutlineColor(int color) {
+    outlineColor = color;
   }
 
   /** 带缓存的标签加载 */

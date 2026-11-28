@@ -72,6 +72,7 @@ public class SettingFragment extends Fragment implements View.OnClickListener {
     void onShowCustomIconChanged(boolean show);
     void onClockShowSecondsChanged(boolean show);
     void onShowLargeClockChanged(boolean show);
+    void onOutlineIconsChanged(boolean outline);
     void onBottomAlignIconsChanged(boolean align);
     void onSortModeChanged(int mode);
     void onThemeModeChanged(int mode);
@@ -96,6 +97,7 @@ public class SettingFragment extends Fragment implements View.OnClickListener {
   private TextView showCustomIcon;
   private TextView clockShowSeconds;
   private TextView showLargeClock;
+  private TextView outlineIcons;
   private TextView bottomAlignIcons;
   private TextView startAtBoot;
   private Config config;
@@ -149,6 +151,7 @@ public class SettingFragment extends Fragment implements View.OnClickListener {
 
     showStatusBar = rootView.findViewById(R.id.showStatusBar);
     showCustomIcon = rootView.findViewById(R.id.showCustomIcon);
+    outlineIcons = rootView.findViewById(R.id.outlineIcons);
     clockShowSeconds = rootView.findViewById(R.id.clockShowSeconds);
     showLargeClock = rootView.findViewById(R.id.showLargeClock);
     bottomAlignIcons = rootView.findViewById(R.id.bottomAlignIcons);
@@ -174,6 +177,7 @@ public class SettingFragment extends Fragment implements View.OnClickListener {
     showStatusBar.setOnClickListener(this);
     hideDivider.setOnClickListener(this);
     showCustomIcon.setOnClickListener(this);
+    outlineIcons.setOnClickListener(this);
     clockShowSeconds.setOnClickListener(this);
     showLargeClock.setOnClickListener(this);
     bottomAlignIcons.setOnClickListener(this);
@@ -193,6 +197,7 @@ public class SettingFragment extends Fragment implements View.OnClickListener {
     hideDivider.getPaint().setStrikeThruText(config.isHideDivider());
     hideDivider.setText(config.isHideDivider() ? "显示分隔线" : "隐藏分隔线");
     showCustomIcon.getPaint().setStrikeThruText(!config.isShowCustomIcon());
+    outlineIcons.getPaint().setStrikeThruText(!config.isOutlineIcons());
     updateClockShowSecondsState();
     showLargeClock.getPaint().setStrikeThruText(!config.isShowLargeClock());
     bottomAlignIcons.getPaint().setStrikeThruText(!config.isBottomAlignIcons());
@@ -211,6 +216,7 @@ public class SettingFragment extends Fragment implements View.OnClickListener {
         showStatusBar,
         showWifiName,
         showCustomIcon,
+        outlineIcons,
         clockShowSeconds,
         showLargeClock,
         bottomAlignIcons,
@@ -397,6 +403,8 @@ public class SettingFragment extends Fragment implements View.OnClickListener {
       handleShowWifiName();
     } else if (id == R.id.showCustomIcon) {
       handleToggleCustomIcon();
+    } else if (id == R.id.outlineIcons) {
+      handleToggleOutlineIcons();
     } else if (id == R.id.clockShowSeconds) {
       handleToggleClockShowSeconds();
     } else if (id == R.id.showLargeClock) {
@@ -530,6 +538,18 @@ public class SettingFragment extends Fragment implements View.OnClickListener {
     if (activity != null) {
       activity.getFragmentManager().popBackStackImmediate();
       settingListener.onShowLargeClockChanged(show);
+    }
+  }
+
+  private void handleToggleOutlineIcons() {
+    boolean outline = !config.isOutlineIcons();
+    config.setOutlineIcons(outline);
+    outlineIcons.getPaint().setStrikeThruText(!outline);
+    Activity activity = getActivity();
+    OnSettingChangeListener settingListener = listener;
+    if (activity != null) {
+      activity.getFragmentManager().popBackStackImmediate();
+      settingListener.onOutlineIconsChanged(outline);
     }
   }
 

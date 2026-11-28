@@ -444,7 +444,9 @@ public class Launcher extends AppCompatActivity
     });
 
     // 配置 Binder、Adapter、View
-    iconCache = new IconCache();
+    iconCache = new IconCache(this);
+    iconCache.setOutlineColor(getResources().getColor(R.color.textColor));
+    iconCache.setOutlineEnabled(config.isOutlineIcons());
     binder = new AppItemBinder(getPackageManager());
     binder.setCallback(this);
     binder.setIconCache(iconCache);
@@ -590,6 +592,13 @@ public class Launcher extends AppCompatActivity
     updateTimeShow();
     launcherView.selectFirstAvailable();
     clearKeyboardFocus();
+  }
+
+  @Override
+  public void onOutlineIconsChanged(boolean outline) {
+    config.setOutlineIcons(outline);
+    iconCache.setOutlineEnabled(outline);
+    adapter.refreshDisplay();
   }
 
   @Override
