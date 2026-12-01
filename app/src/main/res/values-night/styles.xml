@@ -18,6 +18,8 @@
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:colorBackgroundCacheHint">@null</item>
         <item name="android:windowShowWallpaper">true</item>
+        <!-- 禁用滑动关闭手势，避免桌面被划走 -->
+        <item name="android:windowSwipeToDismiss" tools:targetApi="20">false</item>
         <!--        <item name="android:windowTranslucentNavigation" tools:targetApi="kitkat">true</item>-->
         <!--        <item name="android:windowTranslucentStatus" tools:targetApi="kitkat">true</item>-->
     </style>
